@@ -14,7 +14,7 @@ Educational tactical FPS built with Unity and C#.
 
 ## Development
 
-Status: Week 2 — First Unity Project
+Status: Week 3 — C# Variables and Types
 
 Engine: Unity 6.3 LTS
 Language: C#
