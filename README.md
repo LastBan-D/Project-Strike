@@ -35,7 +35,7 @@ Start date: 2026-11-13
 | Crouch | C / Left Ctrl |
 | Reload | R |
 | Interact / open door | E |
-| Plant / defuse | F (hold) |
+| Plant bomb | F (hold in site A) |
 | Release cursor | Escape |
 
 ## Screenshots
