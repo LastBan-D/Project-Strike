@@ -101,7 +101,7 @@
                     "id": "32f488af-a09f-4b84-853b-e4a5b789d1a6",
                     "expectedControlType": "Button",
                     "processors": "",
-                    "interactions": "Hold",
+                    "interactions": "",
                     "initialStateCheck": false
                 }
             ],
@@ -506,7 +506,7 @@
                     "name": "",
                     "id": "56fcccdb-a4bf-4938-90c8-5e9dbe6eadcc",
                     "path": "<Keyboard>/f",
-                    "interactions": "Hold",
+                    "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Plant",

@@ -14,7 +14,7 @@ Educational tactical FPS built with Unity and C#.
 
 ## Development
 
-Status: Week 18 — Weapons, health and HUD
+Status: Week 20 — Bomb planting and round flow
 
 Engine: Unity 6.3 LTS
 Language: C#
@@ -59,11 +59,14 @@ Start date: 2026-11-13
 - Hitscan rifle with fire rate, spread, recoil recovery, reload and ammo reserve.
 - Damage, target destruction and player death/respawn.
 - HUD with health, ammo, weapon state and crosshair.
-- Bomb mode and round rules are the next milestones.
+- Single-player bomb round: pick up the bomb, plant it on site A, defend it until it
+  explodes or let the training defender defuse it.
+- Round states: freeze time, live, bomb planted, round over; automatic restart.
 
 ## Known issues
 
 - The training arena is a blockout: no final art yet.
 - Weapon audio is a generated placeholder sound.
-- The bomb site is currently only a visual marker.
+- The defender bot is a simple training target, not real AI.
 - Crouch and jump still need a full manual regression pass.
+- Round flow is single-player only; networking starts in week 23.
