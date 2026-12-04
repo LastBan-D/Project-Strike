@@ -27,6 +27,11 @@ namespace ProjectStrike.UI
             {
                 Bind();
             }
+            else
+            {
+                RefreshHealth();
+                RefreshWeapon();
+            }
         }
 
         private void Bind()

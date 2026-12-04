@@ -1,3 +1,4 @@
+using ProjectStrike.Combat;
 using ProjectStrike.Core;
 using ProjectStrike.Player;
 using UnityEngine;
@@ -21,6 +22,7 @@ namespace ProjectStrike.GameMode
         [SerializeField] private bool allowPlayerDefuse = true;
 
         private PlayerInputHandler playerInput;
+        private HealthComponent playerHealth;
         private RoundManager roundManager;
         private Renderer[] renderers;
         private Collider[] colliders;
@@ -84,6 +86,7 @@ namespace ProjectStrike.GameMode
 
             carried = true;
             playerInput = player.GetComponentInParent<PlayerInputHandler>();
+            playerHealth = player.GetComponentInParent<HealthComponent>();
             SetVisible(false);
             Debug.Log("[Bomb] Picked up");
         }
@@ -96,6 +99,7 @@ namespace ProjectStrike.GameMode
 
                 bool defusing = allowPlayerDefuse
                     && playerInput != null
+                    && (playerHealth == null || playerHealth.IsAlive)
                     && site != null
                     && site.ContainsPlayer
                     && playerInput.PlantHeld;

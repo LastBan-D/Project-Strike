@@ -49,31 +49,31 @@
 ## 4. Plant / defuse
 
 Plant:
-1. Подбор: `Bomb.OnTriggerEnter` при `!carried`, `state == Carried` и теге `Player` → `PickUp` (скрывает рендеры и коллайдеры).
+1. Подбор: `Bomb.OnTriggerEnter` / `OnTriggerStay` при `!carried`, `state == Carried` и теге `Player` → `PickUp`. Подбор разрешён в `FreezeTime` и `Playing`.
 2. Удержание `PlantHeld` внутри `BombSite` (`site.ContainsPlayer`) накапливает `plantProgress += Time.deltaTime`.
 3. При отпускании/выходе из сайта прогресс сбрасывается в `0` сразу.
 4. При `plantProgress >= plantDuration` (3 с) вызывается `Plant()`: состояние `Planted`, `remaining = bombTimer` (40 с), бомба переносится в `site + Vector3.up * 0.35f`, вызывается `RoundManager.OnBombPlanted()`.
 
 Defuse:
-- `BombDefuser` ждёт `reactionDelay` (8 с) от момента, когда увидел `bomb.IsPlanted`, затем запускает корутину.
-- Через `defuseDuration` (5 с) повторно проверяет `bomb.IsPlanted` и вызывает `bomb.Defuse()`.
+- Игрок может обезвредить бомбу удержанием F в зоне A: `defuseProgress` растёт, при отпускании/выходе сбрасывается, через `defuseDuration` (5 с) вызывается `Bomb.Defuse()`.
+- `BombDefuser` дополнительно ждёт `reactionDelay` (8 с), затем запускает корутину и через `defuseDuration` (5 с) вызывает `bomb.Defuse()`.
 - `Bomb.Defuse()` срабатывает только из `Planted`, вызывает `OnBombDefused()`.
 
 Взрыв: `Bomb.Update` уменьшает `remaining`; при `<= 0` — `Explode()`, только из `Planted`, затем `OnBombExploded()`.
 
 Отмена/защита:
-- plant отменяется только убыванием прогресса; отдельного «cancel» нет;
+- plant и player-defuse отменяются сбросом прогресса при отпускании клавиши или выходе из зоны;
 - `Plant()` и `Defuse()`/`Explode()` проверяют текущий `BombState` и игнорируют повторный вызов;
 - корутина обезвреживания не отменяется при взрыве, но `IsPlanted` уже `false`, поэтому `Defuse()` — no-op;
 - `BombDefuser.OnDestroy` вызывает `StopAllCoroutines()`.
 
 ## 5. Ограничения single-player прототипа
 
-- Обезвреживание выполняет бот `BombDefuser` по таймеру, с проверкой расстояния до бомбы (`maxDistance = 8`) и состояния `BombPlanted`, но без видимости и участия игрока. При значениях по умолчанию 8 + 5 = 13 с < 40 с, поэтому если бота не убить, обезвреживание успевает раньше взрыва.
+- Обезвреживание доступно и игроку (удержание F), и боту `BombDefuser` по таймеру. Бот проверяет расстояние (`maxDistance = 8`) и `BombPlanted`, но не видимость. При 8 + 5 = 13 с < 40 с бот успевает обезвредить, если его не убить.
 - Сеть отсутствует: всё состояние локальное, `RoundManager.Instance` — статический синглтон, при перезагрузке сцены создаётся заново.
-- Отслеживается смерть только одного объекта с тегом `Player`; нет проверки, что это атакующий, и нет ботов-атакующих. Любая смерть игрока трактуется как `attackers eliminated`, в том числе после plant.
-- `Bomb.PickUp` и plant разрешены только в `RoundState.Playing`; во время `FreezeTime` и `RoundOver` прогресс установки сбрасывается.
+- Отслеживается смерть только одного объекта с тегом `Player`; нет проверки команды и нет ботов-атакующих. Смерть в `Playing` трактуется как `attackers eliminated`; после plant смерть раунд не завершает.
+- `Bomb.PickUp` разрешён в `FreezeTime` и `Playing`; plant — только в `Playing`; в `RoundOver` прогресс сбрасывается.
 - Один `Bomb`, один сериализованный `BombSite` (HUD упоминает «site A»); массив сайтов не поддерживается.
 - `RoundTimer.Expired` объявлен, но `RoundManager` его не подписывает — используется опрос `IsExpired`.
-- Нет экономики, респавна и счёта раундов; рестарт — полная перезагрузка активной сцены через `restartDelay` (5 с).
+- Нет экономики и счёта раундов; `PlayerRespawn` работает в сценах без RoundManager и прерывается при `RoundOver`; рестарт — полная перезагрузка активной сцены через `restartDelay` (5 с).
 - Дублирование правил: `GameRules.GetRoundResult` не связано с фактическим `EndRound`.
