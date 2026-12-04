@@ -10,6 +10,9 @@ namespace ProjectStrike.GameMode
         [SerializeField] private float roundDuration = 120f;
         [SerializeField] private float freezeTime = 3f;
         [SerializeField] private float restartDelay = 5f;
+        [SerializeField] private Transform attackersSpawn;
+        [SerializeField] private Transform defendersSpawn;
+        [SerializeField] private Team playerTeam = Team.Attackers;
 
         private RoundTimer roundTimer;
         private float freezeRemaining;
@@ -18,6 +21,8 @@ namespace ProjectStrike.GameMode
         public static RoundManager Instance { get; private set; }
         public RoundState State { get; private set; }
         public string Result { get; private set; }
+        public Team PlayerTeam { get { return playerTeam; } }
+        public bool CanAct { get { return State == RoundState.Playing || State == RoundState.BombPlanted; } }
 
         public float Remaining
         {
@@ -49,6 +54,23 @@ namespace ProjectStrike.GameMode
                 if (playerHealth != null)
                 {
                     playerHealth.Died += OnPlayerDied;
+                }
+
+                if (attackersSpawn != null)
+                {
+                    CharacterController controller = player.GetComponent<CharacterController>();
+                    if (controller != null)
+                    {
+                        controller.enabled = false;
+                    }
+
+                    player.transform.position = attackersSpawn.position;
+                    player.transform.rotation = attackersSpawn.rotation;
+
+                    if (controller != null)
+                    {
+                        controller.enabled = true;
+                    }
                 }
             }
         }

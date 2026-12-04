@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using ProjectStrike.Core;
+using ProjectStrike.GameMode;
 using ProjectStrike.Player;
 using UnityEngine;
 
@@ -28,6 +29,7 @@ namespace ProjectStrike.Combat
         private bool isReloading;
         private AudioSource audioSource;
         private AudioClip shotClip;
+        private AudioClip reloadClip;
 
         public event Action AmmoChanged;
 
@@ -71,6 +73,7 @@ namespace ProjectStrike.Combat
             }
 
             shotClip = CreateShotClip();
+            reloadClip = CreateReloadClip();
         }
 
         private void OnDisable()
@@ -104,6 +107,11 @@ namespace ProjectStrike.Combat
                 return;
             }
 
+            if (RoundManager.Instance != null && !RoundManager.Instance.CanAct)
+            {
+                return;
+            }
+
             if (input.ReloadPressed)
             {
                 StartReload();
@@ -123,6 +131,11 @@ namespace ProjectStrike.Combat
             }
 
             if (health != null && !health.IsAlive)
+            {
+                return false;
+            }
+
+            if (RoundManager.Instance != null && !RoundManager.Instance.CanAct)
             {
                 return false;
             }
@@ -212,6 +225,25 @@ namespace ProjectStrike.Combat
             return clip;
         }
 
+        private AudioClip CreateReloadClip()
+        {
+            const int sampleRate = 44100;
+            int sampleCount = Mathf.RoundToInt(sampleRate * 0.16f);
+            float[] samples = new float[sampleCount];
+
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = i / (float)sampleRate;
+                float firstClick = t < 0.05f ? Mathf.Sin(2f * Mathf.PI * 900f * t) * Mathf.Exp(-t * 80f) : 0f;
+                float secondClick = t > 0.08f ? Mathf.Sin(2f * Mathf.PI * 650f * (t - 0.08f)) * Mathf.Exp(-(t - 0.08f) * 70f) : 0f;
+                samples[i] = (firstClick + secondClick) * 0.5f;
+            }
+
+            AudioClip clip = AudioClip.Create("Reload", sampleCount, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
         public void StartReload()
         {
             if (isReloading || magazine == null || magazine.IsFull || magazine.Reserve <= 0)
@@ -224,15 +256,22 @@ namespace ProjectStrike.Combat
                 return;
             }
 
+            if (audioSource != null && reloadClip != null)
+            {
+                audioSource.PlayOneShot(reloadClip, 0.25f);
+            }
+
             StartCoroutine(ReloadRoutine());
         }
 
         private IEnumerator ReloadRoutine()
         {
             isReloading = true;
+            OnMagazineChanged(magazine.Ammo, magazine.Reserve);
             yield return new WaitForSeconds(reloadDuration);
             magazine.Reload();
             isReloading = false;
+            OnMagazineChanged(magazine.Ammo, magazine.Reserve);
         }
     }
 }

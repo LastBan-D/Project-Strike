@@ -48,6 +48,7 @@ GameObject:
   - component: {fileID: 6816874621431288403}
   - component: {fileID: 4008792982488414476}
   - component: {fileID: 7953913928103671302}
+  - component: {fileID: 3982988256838582959}
   m_Layer: 9
   m_Name: Player
   m_TagString: Player
@@ -125,6 +126,7 @@ MonoBehaviour:
   sensitivity: 0.12
   minPitch: -80
   maxPitch: 80
+  recoilRecoverySpeed: 10
 --- !u!114 &5896426303842640169
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -145,6 +147,8 @@ MonoBehaviour:
   gravity: -20
   standHeight: 1.6
   crouchHeight: 1
+  eyeHeight: 1.6
+  crouchEyeHeight: 1
 --- !u!114 &6816874621431288403
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -180,6 +184,7 @@ MonoBehaviour:
   startingReserve: 90
   recoilPerShot: 0.8
   spreadDegrees: 0.5
+  tracerDuration: 0.05
 --- !u!114 &7953913928103671302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -194,6 +199,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectStrike.Combat.PlayerRespawn
   spawnPoint: {fileID: 0}
   respawnDelay: 3
+--- !u!114 &3982988256838582959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8210129877324679906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7baf2c29a514b3942931576f7e045344, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectStrike.Player.PlayerTeam
+  team: 1
 --- !u!1 &9076659462849716675
 GameObject:
   m_ObjectHideFlags: 0

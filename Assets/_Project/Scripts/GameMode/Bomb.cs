@@ -17,6 +17,8 @@ namespace ProjectStrike.GameMode
         [SerializeField] private BombSite site;
         [SerializeField] private float plantDuration = 3f;
         [SerializeField] private float bombTimer = 40f;
+        [SerializeField] private float defuseDuration = 5f;
+        [SerializeField] private bool allowPlayerDefuse = true;
 
         private PlayerInputHandler playerInput;
         private RoundManager roundManager;
@@ -25,12 +27,14 @@ namespace ProjectStrike.GameMode
         private BombState state = BombState.Carried;
         private bool carried;
         private float plantProgress;
+        private float defuseProgress;
         private float remaining;
 
         public BombState State { get { return state; } }
         public bool IsPlanted { get { return state == BombState.Planted; } }
         public float Remaining { get { return remaining; } }
         public float PlantProgress { get { return Mathf.Clamp01(plantProgress / plantDuration); } }
+        public float DefuseProgress { get { return Mathf.Clamp01(defuseProgress / defuseDuration); } }
         public bool IsCarried { get { return carried; } }
 
         private void Awake()
@@ -56,6 +60,14 @@ namespace ProjectStrike.GameMode
             }
         }
 
+        private void OnTriggerStay(Collider other)
+        {
+            if (!carried && state == BombState.Carried && other.CompareTag("Player"))
+            {
+                PickUp(other.gameObject);
+            }
+        }
+
         public void PickUp(GameObject player)
         {
             if (carried || state != BombState.Carried)
@@ -63,7 +75,9 @@ namespace ProjectStrike.GameMode
                 return;
             }
 
-            if (roundManager != null && roundManager.State != RoundState.Playing)
+            if (roundManager != null
+                && roundManager.State != RoundState.Playing
+                && roundManager.State != RoundState.FreezeTime)
             {
                 return;
             }
@@ -79,6 +93,27 @@ namespace ProjectStrike.GameMode
             if (state == BombState.Planted)
             {
                 remaining -= Time.deltaTime;
+
+                bool defusing = allowPlayerDefuse
+                    && playerInput != null
+                    && site != null
+                    && site.ContainsPlayer
+                    && playerInput.PlantHeld;
+
+                if (defusing)
+                {
+                    defuseProgress += Time.deltaTime;
+                    if (defuseProgress >= defuseDuration)
+                    {
+                        Defuse();
+                        return;
+                    }
+                }
+                else
+                {
+                    defuseProgress = 0f;
+                }
+
                 if (remaining <= 0f)
                 {
                     Explode();
@@ -128,6 +163,7 @@ namespace ProjectStrike.GameMode
             state = BombState.Planted;
             carried = false;
             plantProgress = 0f;
+            defuseProgress = 0f;
             remaining = bombTimer;
             transform.position = site.transform.position + Vector3.up * 0.35f;
             SetVisible(true);
@@ -202,8 +238,15 @@ namespace ProjectStrike.GameMode
 
             if (state == BombState.Planted)
             {
-                GUI.Label(new Rect(Screen.width * 0.5f - 150f, Screen.height - 70f, 300f, 30f),
-                    $"Bomb planted: {remaining:F1}s");
+                bool inSite = site != null && site.ContainsPlayer;
+                GUI.Label(new Rect(Screen.width * 0.5f - 180f, Screen.height - 90f, 360f, 30f),
+                    inSite ? "Hold F to defuse" : $"Bomb planted: {remaining:F1}s");
+
+                if (inSite && allowPlayerDefuse)
+                {
+                    GUI.Box(new Rect(Screen.width * 0.5f - 120f, Screen.height - 60f, 240f, 18f), "");
+                    GUI.Box(new Rect(Screen.width * 0.5f - 120f, Screen.height - 60f, 240f * DefuseProgress, 18f), "");
+                }
             }
         }
     }

@@ -1,4 +1,5 @@
 using ProjectStrike.Combat;
+using ProjectStrike.GameMode;
 using UnityEngine;
 
 namespace ProjectStrike.Player
@@ -49,6 +50,11 @@ namespace ProjectStrike.Player
         private void Update()
         {
             if (input == null || (health != null && !health.IsAlive))
+            {
+                return;
+            }
+
+            if (RoundManager.Instance != null && !RoundManager.Instance.CanAct)
             {
                 return;
             }

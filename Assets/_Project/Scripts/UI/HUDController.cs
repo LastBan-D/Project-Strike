@@ -11,11 +11,25 @@ namespace ProjectStrike.UI
         [SerializeField] private Text ammoText;
         [SerializeField] private Text stateText;
         [SerializeField] private Text crosshairText;
+        [SerializeField] private Text teamText;
 
         private HealthComponent health;
         private WeaponController weapon;
 
         private void OnEnable()
+        {
+            Bind();
+        }
+
+        private void Start()
+        {
+            if (health == null || weapon == null)
+            {
+                Bind();
+            }
+        }
+
+        private void Bind()
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player == null)
@@ -25,6 +39,7 @@ namespace ProjectStrike.UI
 
             health = player.GetComponent<HealthComponent>();
             weapon = player.GetComponent<WeaponController>();
+            ProjectStrike.Player.PlayerTeam playerTeam = player.GetComponent<ProjectStrike.Player.PlayerTeam>();
 
             if (health != null)
             {
@@ -34,6 +49,11 @@ namespace ProjectStrike.UI
             if (weapon != null)
             {
                 weapon.AmmoChanged += OnWeaponChanged;
+            }
+
+            if (teamText != null && playerTeam != null)
+            {
+                teamText.text = playerTeam.Team.ToString().ToUpperInvariant();
             }
 
             RefreshHealth();

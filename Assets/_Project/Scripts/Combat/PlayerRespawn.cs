@@ -1,4 +1,5 @@
 using System.Collections;
+using ProjectStrike.GameMode;
 using ProjectStrike.Player;
 using UnityEngine;
 
@@ -45,6 +46,12 @@ namespace ProjectStrike.Combat
         {
             respawning = true;
             yield return new WaitForSeconds(respawnDelay);
+
+            if (RoundManager.Instance != null && RoundManager.Instance.State == ProjectStrike.Core.RoundState.RoundOver)
+            {
+                respawning = false;
+                yield break;
+            }
 
             if (controller != null)
             {

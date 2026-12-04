@@ -1,4 +1,5 @@
 using ProjectStrike.Combat;
+using ProjectStrike.GameMode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -54,6 +55,11 @@ namespace ProjectStrike.Player
             }
 
             if (Cursor.lockState != CursorLockMode.Locked)
+            {
+                return;
+            }
+
+            if (RoundManager.Instance != null && !RoundManager.Instance.CanAct)
             {
                 return;
             }
