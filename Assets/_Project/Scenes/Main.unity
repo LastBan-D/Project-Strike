@@ -242,6 +242,7 @@ GameObject:
   - component: {fileID: 591663979}
   - component: {fileID: 591663978}
   - component: {fileID: 591663980}
+  - component: {fileID: 591663981}
   m_Layer: 0
   m_Name: PlayerStatsTest
   m_TagString: Untagged
@@ -296,6 +297,22 @@ MonoBehaviour:
   health: 100
   ammo: 30
   isReloading: 0
+--- !u!114 &591663981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591663977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84af37466a6aaa448a9666b0c8764bd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectStrike.Exercises.CollectionsExercise
+  hitDamage: 0a000000190000002800000005000000
+  ammo: 17
+  magazineSize: 30
+  reserve: 45
 --- !u!1 &663520606
 GameObject:
   m_ObjectHideFlags: 0
