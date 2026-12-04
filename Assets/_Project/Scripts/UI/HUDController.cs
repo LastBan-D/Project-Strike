@@ -31,6 +31,8 @@ namespace ProjectStrike.UI
 
         private void Bind()
         {
+            Unbind();
+
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player == null)
             {
@@ -61,6 +63,11 @@ namespace ProjectStrike.UI
         }
 
         private void OnDisable()
+        {
+            Unbind();
+        }
+
+        private void Unbind()
         {
             if (health != null)
             {
