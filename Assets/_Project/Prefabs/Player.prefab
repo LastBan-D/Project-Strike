@@ -45,6 +45,9 @@ GameObject:
   - component: {fileID: 6635273454879935885}
   - component: {fileID: 5394586667936170920}
   - component: {fileID: 5896426303842640169}
+  - component: {fileID: 6816874621431288403}
+  - component: {fileID: 4008792982488414476}
+  - component: {fileID: 7953913928103671302}
   m_Layer: 9
   m_Name: Player
   m_TagString: Player
@@ -142,6 +145,55 @@ MonoBehaviour:
   gravity: -20
   standHeight: 1.6
   crouchHeight: 1
+--- !u!114 &6816874621431288403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8210129877324679906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2e9bf48208fc514da7c6b80c2026fbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectStrike.Combat.HealthComponent
+  maxHealth: 100
+  destroyOnDeath: 0
+--- !u!114 &4008792982488414476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8210129877324679906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 864fa86afee2f1944b8b28eda97fe889, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectStrike.Combat.WeaponController
+  viewCamera: {fileID: 2125044233405370477}
+  range: 100
+  damage: 25
+  roundsPerSecond: 8
+  reloadDuration: 1.5
+  magazineSize: 30
+  startingReserve: 90
+  recoilPerShot: 0.8
+  spreadDegrees: 0.5
+--- !u!114 &7953913928103671302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8210129877324679906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34dcad58bd0e95b4eb693a97455246b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectStrike.Combat.PlayerRespawn
+  spawnPoint: {fileID: 0}
+  respawnDelay: 3
 --- !u!1 &9076659462849716675
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using ProjectStrike.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,19 +10,38 @@ namespace ProjectStrike.Player
         [SerializeField] private float sensitivity = 0.12f;
         [SerializeField] private float minPitch = -80f;
         [SerializeField] private float maxPitch = 80f;
+        [SerializeField] private float recoilRecoverySpeed = 10f;
 
         private PlayerInputHandler input;
+        private HealthComponent health;
         private float pitch;
+        private float recoilOffset;
 
         private void Awake()
         {
             input = GetComponent<PlayerInputHandler>();
+            health = GetComponent<HealthComponent>();
+        }
+
+        public void ResetLook()
+        {
+            pitch = 0f;
+            recoilOffset = 0f;
+            if (cameraPivot != null)
+            {
+                cameraPivot.localRotation = Quaternion.identity;
+            }
         }
 
         private void Start()
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+        }
+
+        public void ApplyRecoil(float degrees)
+        {
+            recoilOffset = Mathf.Clamp(recoilOffset + degrees, 0f, 20f);
         }
 
         private void Update()
@@ -38,13 +58,21 @@ namespace ProjectStrike.Player
                 return;
             }
 
-            Vector2 look = input.Look;
-            transform.Rotate(0f, look.x * sensitivity, 0f, Space.Self);
+            if (input != null && (health == null || health.IsAlive))
+            {
+                Vector2 look = input.Look;
+                transform.Rotate(0f, look.x * sensitivity, 0f, Space.Self);
+                pitch = Mathf.Clamp(pitch - look.y * sensitivity, minPitch, maxPitch);
+            }
 
-            pitch = Mathf.Clamp(pitch - look.y * sensitivity, minPitch, maxPitch);
+            recoilOffset = Mathf.MoveTowards(recoilOffset, 0f, recoilRecoverySpeed * Time.deltaTime);
+
             if (cameraPivot != null)
             {
-                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                cameraPivot.localRotation = Quaternion.Euler(
+                    Mathf.Clamp(pitch - recoilOffset, minPitch, maxPitch),
+                    0f,
+                    0f);
             }
         }
     }

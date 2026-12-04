@@ -14,7 +14,7 @@ Educational tactical FPS built with Unity and C#.
 
 ## Development
 
-Status: Week 14 — Player prototype and training arena
+Status: Week 18 — Weapons, health and HUD
 
 Engine: Unity 6.3 LTS
 Language: C#
@@ -32,9 +32,10 @@ Start date: 2026-11-13
 | Fire | Left mouse button |
 | Jump | Space |
 | Sprint | Left Shift |
-| Crouch | C |
+| Crouch | C / Left Ctrl |
 | Reload | R |
-| Interact / plant | E |
+| Interact / open door | E |
+| Plant / defuse | F (hold) |
 | Release cursor | Escape |
 
 ## Screenshots
@@ -47,15 +48,22 @@ Start date: 2026-11-13
 
 ![Training arena](Assets/Screenshots/week14_arena.png)
 
+### Weapon HUD
+
+![Weapon HUD](Assets/Screenshots/week18_hud.png)
+
 ## Current state
 
 - Main menu loads the training arena.
 - First-person character with movement, look, jump, sprint and crouch.
-- Training room with cover, ramp, platform and bomb site marker.
-- Hitscan weapon and round mode are the next milestones.
+- Hitscan rifle with fire rate, spread, recoil recovery, reload and ammo reserve.
+- Damage, target destruction and player death/respawn.
+- HUD with health, ammo, weapon state and crosshair.
+- Bomb mode and round rules are the next milestones.
 
 ## Known issues
 
-- The training arena is a blockout: no final art or audio yet.
-- Jump and crouch still need a full manual regression pass.
+- The training arena is a blockout: no final art yet.
+- Weapon audio is a generated placeholder sound.
 - The bomb site is currently only a visual marker.
+- Crouch and jump still need a full manual regression pass.

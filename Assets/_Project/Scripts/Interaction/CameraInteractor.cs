@@ -1,8 +1,10 @@
+using ProjectStrike.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace ProjectStrike.Interaction
 {
+    [RequireComponent(typeof(Camera))]
     public class CameraInteractor : MonoBehaviour
     {
         [SerializeField] private float maxDistance = 3f;
@@ -10,16 +12,23 @@ namespace ProjectStrike.Interaction
         [SerializeField] private Key interactKey = Key.E;
 
         private Camera viewCamera;
+        private PlayerInputHandler playerInput;
         private IInteractable current;
 
         private void Awake()
         {
             viewCamera = GetComponent<Camera>();
+            playerInput = GetComponentInParent<PlayerInputHandler>();
         }
 
         private void Update()
         {
             current = null;
+
+            if (viewCamera == null)
+            {
+                return;
+            }
 
             Ray ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
             RaycastHit hit;
@@ -29,7 +38,11 @@ namespace ProjectStrike.Interaction
                 current = hit.collider.GetComponentInParent<IInteractable>();
             }
 
-            if (current != null && Keyboard.current != null && Keyboard.current[interactKey].wasPressedThisFrame)
+            bool pressed = playerInput != null
+                ? playerInput.InteractPressed
+                : (Keyboard.current != null && Keyboard.current[interactKey].wasPressedThisFrame);
+
+            if (current != null && pressed)
             {
                 current.Interact();
             }
