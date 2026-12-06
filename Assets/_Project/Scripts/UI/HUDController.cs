@@ -64,9 +64,13 @@ namespace ProjectStrike.UI
                 weapon.HitConfirmed += OnHitConfirmed;
             }
 
-            if (crosshairText != null && string.IsNullOrEmpty(crosshairDefault))
+            if (crosshairText != null)
             {
-                crosshairDefault = crosshairText.text;
+                crosshairText.enabled = true;
+                if (string.IsNullOrEmpty(crosshairDefault))
+                {
+                    crosshairDefault = crosshairText.text;
+                }
             }
 
             if (teamText != null && playerTeam != null)
@@ -292,6 +296,11 @@ namespace ProjectStrike.UI
 
             resultVisible = shouldShow;
             resultPanel.SetActive(shouldShow);
+
+            if (crosshairText != null)
+            {
+                crosshairText.enabled = !shouldShow;
+            }
 
             if (shouldShow && resultText != null)
             {
