@@ -25,7 +25,7 @@ namespace ProjectStrike.Interaction
         {
             current = null;
 
-            if (viewCamera == null)
+            if (viewCamera == null || Cursor.lockState != CursorLockMode.Locked)
             {
                 return;
             }

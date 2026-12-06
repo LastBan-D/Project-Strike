@@ -30,8 +30,10 @@ namespace ProjectStrike.Combat
         private AudioSource audioSource;
         private AudioClip shotClip;
         private AudioClip reloadClip;
+        private Material tracerMaterial;
 
         public event Action AmmoChanged;
+        public event Action<bool> HitConfirmed;
 
         public int Ammo { get { return magazine != null ? magazine.Ammo : 0; } }
         public int Reserve { get { return magazine != null ? magazine.Reserve : 0; } }
@@ -74,12 +76,26 @@ namespace ProjectStrike.Combat
 
             shotClip = CreateShotClip();
             reloadClip = CreateReloadClip();
+
+            Shader tracerShader = Shader.Find("Sprites/Default");
+            if (tracerShader != null)
+            {
+                tracerMaterial = new Material(tracerShader);
+            }
         }
 
         private void OnDisable()
         {
             isReloading = false;
             StopAllCoroutines();
+        }
+
+        private void OnDestroy()
+        {
+            if (tracerMaterial != null)
+            {
+                Destroy(tracerMaterial);
+            }
         }
 
         public void ResetState()
@@ -103,6 +119,11 @@ namespace ProjectStrike.Combat
         private void Update()
         {
             if (input == null || (health != null && !health.IsAlive))
+            {
+                return;
+            }
+
+            if (Cursor.lockState != CursorLockMode.Locked)
             {
                 return;
             }
@@ -131,6 +152,11 @@ namespace ProjectStrike.Combat
             }
 
             if (health != null && !health.IsAlive)
+            {
+                return false;
+            }
+
+            if (Cursor.lockState != CursorLockMode.Locked)
             {
                 return false;
             }
@@ -167,6 +193,11 @@ namespace ProjectStrike.Combat
                 {
                     damageable.TakeDamage(damage);
                 }
+
+                if (HitConfirmed != null)
+                {
+                    HitConfirmed(damageable != null);
+                }
             }
 
             SpawnTracer(ray.origin, endPoint);
@@ -196,10 +227,9 @@ namespace ProjectStrike.Combat
             line.startColor = new Color(1f, 0.85f, 0.3f);
             line.endColor = new Color(1f, 0.85f, 0.3f, 0f);
 
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader != null)
+            if (tracerMaterial != null)
             {
-                line.material = new Material(shader);
+                line.sharedMaterial = tracerMaterial;
             }
 
             Destroy(tracerObject, tracerDuration);

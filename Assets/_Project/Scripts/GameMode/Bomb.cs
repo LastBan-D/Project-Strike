@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ProjectStrike.Combat;
 using ProjectStrike.Core;
 using ProjectStrike.Player;
@@ -20,6 +21,8 @@ namespace ProjectStrike.GameMode
         [SerializeField] private float bombTimer = 40f;
         [SerializeField] private float defuseDuration = 5f;
         [SerializeField] private bool allowPlayerDefuse = true;
+        [SerializeField] private float explosionRadius = 6f;
+        [SerializeField] private int explosionDamage = 100;
 
         private PlayerInputHandler playerInput;
         private HealthComponent playerHealth;
@@ -115,7 +118,8 @@ namespace ProjectStrike.GameMode
                     && site != null
                     && site.ContainsPlayer
                     && playerInput.PlantHeld
-                    && CanPlayerDefuse();
+                    && CanPlayerDefuse()
+                    && Cursor.lockState == CursorLockMode.Locked;
 
                 if (defusing)
                 {
@@ -150,7 +154,8 @@ namespace ProjectStrike.GameMode
             }
 
             bool inSite = site != null && site.ContainsPlayer;
-            bool canPlant = playerHealth == null || playerHealth.IsAlive;
+            bool canPlant = (playerHealth == null || playerHealth.IsAlive)
+                && Cursor.lockState == CursorLockMode.Locked;
 
             if (inSite && canPlant && playerInput.PlantHeld)
             {
@@ -220,11 +225,38 @@ namespace ProjectStrike.GameMode
 
             state = BombState.Exploded;
             SetVisible(false);
+            ApplyExplosionDamage();
             Debug.Log("[Bomb] Exploded");
 
             if (roundManager != null)
             {
                 roundManager.OnBombExploded();
+            }
+        }
+
+        private void ApplyExplosionDamage()
+        {
+            if (explosionRadius <= 0f || explosionDamage <= 0)
+            {
+                return;
+            }
+
+            Collider[] hits = Physics.OverlapSphere(
+                transform.position,
+                explosionRadius,
+                ~0,
+                QueryTriggerInteraction.Ignore);
+            HashSet<IDamageable> damaged = new HashSet<IDamageable>();
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                IDamageable target = hits[i].GetComponentInParent<IDamageable>();
+                if (target == null || !target.IsAlive || !damaged.Add(target))
+                {
+                    continue;
+                }
+
+                target.TakeDamage(explosionDamage);
             }
         }
 

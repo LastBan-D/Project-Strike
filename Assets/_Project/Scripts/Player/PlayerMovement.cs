@@ -54,6 +54,11 @@ namespace ProjectStrike.Player
                 return;
             }
 
+            if (Cursor.lockState != CursorLockMode.Locked)
+            {
+                return;
+            }
+
             if (RoundManager.Instance != null && !RoundManager.Instance.CanAct)
             {
                 return;

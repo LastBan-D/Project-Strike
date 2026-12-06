@@ -1,13 +1,15 @@
+using ProjectStrike.Combat;
 using UnityEngine;
 
 namespace ProjectStrike.Demo
 {
-    public class SimpleHealth : MonoBehaviour
+    public class SimpleHealth : MonoBehaviour, IDamageable
     {
         [SerializeField] private int maxHealth = 100;
         [SerializeField] private int currentHealth = 100;
 
         public int CurrentHealth { get { return currentHealth; } }
+        public bool IsAlive { get { return currentHealth > 0; } }
 
         public void TakeDamage(int amount)
         {

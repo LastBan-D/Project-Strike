@@ -813,6 +813,25 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 318550208}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &362278285 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8210129877324679906, guid: 4639228ee685bc34583df025f6b449ba, type: 3}
+  m_PrefabInstance: {fileID: 654317145}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &362278295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 362278285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e540bb3591ae3e4b83a3de425203145, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectStrike.Player.PlayerDebugDamage
+  damageKey: 25
+  damage: 25
 --- !u!1 &367985617
 GameObject:
   m_ObjectHideFlags: 0
@@ -1692,6 +1711,8 @@ MonoBehaviour:
   bombTimer: 40
   defuseDuration: 5
   allowPlayerDefuse: 1
+  explosionRadius: 6
+  explosionDamage: 100
 --- !u!135 &640421623
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1888,7 +1909,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8210129877324679906, guid: 4639228ee685bc34583df025f6b449ba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 362278295}
   m_SourcePrefab: {fileID: 100100000, guid: 4639228ee685bc34583df025f6b449ba, type: 3}
 --- !u!1 &731417152
 GameObject:

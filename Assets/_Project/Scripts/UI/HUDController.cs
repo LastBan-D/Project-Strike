@@ -1,3 +1,4 @@
+using System.Collections;
 using ProjectStrike.Combat;
 using ProjectStrike.Core;
 using ProjectStrike.GameMode;
@@ -24,6 +25,8 @@ namespace ProjectStrike.UI
         private WeaponController weapon;
         private Bomb bomb;
         private bool resultVisible;
+        private string crosshairDefault;
+        private Coroutine hitFlash;
 
         private void OnEnable()
         {
@@ -58,6 +61,12 @@ namespace ProjectStrike.UI
             if (weapon != null)
             {
                 weapon.AmmoChanged += OnWeaponChanged;
+                weapon.HitConfirmed += OnHitConfirmed;
+            }
+
+            if (crosshairText != null && string.IsNullOrEmpty(crosshairDefault))
+            {
+                crosshairDefault = crosshairText.text;
             }
 
             if (teamText != null && playerTeam != null)
@@ -96,6 +105,18 @@ namespace ProjectStrike.UI
             if (weapon != null)
             {
                 weapon.AmmoChanged -= OnWeaponChanged;
+                weapon.HitConfirmed -= OnHitConfirmed;
+            }
+
+            if (hitFlash != null)
+            {
+                StopCoroutine(hitFlash);
+                hitFlash = null;
+
+                if (crosshairText != null)
+                {
+                    crosshairText.text = string.IsNullOrEmpty(crosshairDefault) ? "+" : crosshairDefault;
+                }
             }
 
             if (nextRoundButton != null)
@@ -108,6 +129,35 @@ namespace ProjectStrike.UI
         {
             RefreshRoundHud();
             RefreshResultPanel();
+        }
+
+        private void OnHitConfirmed(bool damageable)
+        {
+            if (crosshairText == null)
+            {
+                return;
+            }
+
+            if (hitFlash != null)
+            {
+                StopCoroutine(hitFlash);
+            }
+
+            hitFlash = StartCoroutine(HitFlashRoutine(damageable));
+        }
+
+        private IEnumerator HitFlashRoutine(bool damageable)
+        {
+            crosshairText.text = "X";
+            crosshairText.color = damageable
+                ? new Color(1f, 0.22f, 0.16f)
+                : Color.white;
+
+            yield return new WaitForSeconds(0.08f);
+
+            crosshairText.text = string.IsNullOrEmpty(crosshairDefault) ? "+" : crosshairDefault;
+            RefreshWeapon();
+            hitFlash = null;
         }
 
         private void OnHealthChanged(int current, int max)
