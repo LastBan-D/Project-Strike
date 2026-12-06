@@ -58,8 +58,14 @@ namespace ProjectStrike.Combat
                 controller.enabled = false;
             }
 
-            transform.position = spawnPoint != null ? spawnPoint.position : startPosition;
-            transform.rotation = spawnPoint != null ? spawnPoint.rotation : startRotation;
+            Transform spawn = spawnPoint;
+            if (RoundManager.Instance != null)
+            {
+                spawn = RoundManager.Instance.GetPlayerSpawn();
+            }
+
+            transform.position = spawn != null ? spawn.position : startPosition;
+            transform.rotation = spawn != null ? spawn.rotation : startRotation;
 
             if (controller != null)
             {

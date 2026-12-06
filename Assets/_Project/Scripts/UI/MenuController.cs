@@ -1,3 +1,4 @@
+using ProjectStrike.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -31,6 +32,7 @@ namespace ProjectStrike.UI
 
         public void PlayGame()
         {
+            MatchScore.Reset();
             SceneManager.LoadScene(gameplaySceneName);
         }
 

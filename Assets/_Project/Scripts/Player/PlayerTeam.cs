@@ -1,4 +1,5 @@
 using ProjectStrike.Core;
+using ProjectStrike.GameMode;
 using UnityEngine;
 
 namespace ProjectStrike.Player
@@ -7,6 +8,14 @@ namespace ProjectStrike.Player
     {
         [SerializeField] private Team team = Team.Attackers;
 
-        public Team Team { get { return team; } }
+        public Team Team
+        {
+            get
+            {
+                return RoundManager.Instance != null
+                    ? RoundManager.Instance.PlayerTeam
+                    : team;
+            }
+        }
     }
 }

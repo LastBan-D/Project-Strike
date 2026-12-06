@@ -13,6 +13,7 @@ namespace ProjectStrike.GameMode
         [SerializeField] private Transform attackersSpawn;
         [SerializeField] private Transform defendersSpawn;
         [SerializeField] private Team playerTeam = Team.Attackers;
+        [SerializeField] private bool showDebugGui;
 
         private RoundTimer roundTimer;
         private float freezeRemaining;
@@ -23,6 +24,21 @@ namespace ProjectStrike.GameMode
         public string Result { get; private set; }
         public Team PlayerTeam { get { return playerTeam; } }
         public bool CanAct { get { return State == RoundState.Playing || State == RoundState.BombPlanted; } }
+
+        public Transform GetPlayerSpawn()
+        {
+            if (playerTeam == Team.Defenders && defendersSpawn != null)
+            {
+                return defendersSpawn;
+            }
+
+            if (attackersSpawn != null)
+            {
+                return attackersSpawn;
+            }
+
+            return defendersSpawn;
+        }
 
         public float Remaining
         {
@@ -56,7 +72,8 @@ namespace ProjectStrike.GameMode
                     playerHealth.Died += OnPlayerDied;
                 }
 
-                if (attackersSpawn != null)
+                Transform spawn = GetPlayerSpawn();
+                if (spawn != null)
                 {
                     CharacterController controller = player.GetComponent<CharacterController>();
                     if (controller != null)
@@ -64,8 +81,8 @@ namespace ProjectStrike.GameMode
                         controller.enabled = false;
                     }
 
-                    player.transform.position = attackersSpawn.position;
-                    player.transform.rotation = attackersSpawn.rotation;
+                    player.transform.position = spawn.position;
+                    player.transform.rotation = spawn.rotation;
 
                     if (controller != null)
                     {
@@ -159,9 +176,16 @@ namespace ProjectStrike.GameMode
 
             State = RoundState.RoundOver;
             Result = $"{winner} win: {reason}";
+            MatchScore.AddWin(winner);
             roundTimer.Stop();
             Debug.Log("[Round] " + Result);
             StartCoroutine(RestartAfterDelay());
+        }
+
+        public void RestartNow()
+        {
+            StopAllCoroutines();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         private IEnumerator RestartAfterDelay()
@@ -172,6 +196,11 @@ namespace ProjectStrike.GameMode
 
         private void OnGUI()
         {
+            if (!showDebugGui)
+            {
+                return;
+            }
+
             string text = State == RoundState.FreezeTime
                 ? $"Freeze: {Mathf.CeilToInt(freezeRemaining)}"
                 : State == RoundState.Playing

@@ -1,4 +1,5 @@
 using ProjectStrike.Combat;
+using ProjectStrike.Core;
 using ProjectStrike.GameMode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -47,6 +48,13 @@ namespace ProjectStrike.Player
 
         private void Update()
         {
+            if (RoundManager.Instance != null && RoundManager.Instance.State == RoundState.RoundOver)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                return;
+            }
+
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 bool locked = Cursor.lockState == CursorLockMode.Locked;

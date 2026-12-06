@@ -1,5 +1,6 @@
 using ProjectStrike.Combat;
 using ProjectStrike.Core;
+using ProjectStrike.GameMode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,9 +13,17 @@ namespace ProjectStrike.UI
         [SerializeField] private Text stateText;
         [SerializeField] private Text crosshairText;
         [SerializeField] private Text teamText;
+        [SerializeField] private Text roundText;
+        [SerializeField] private Text scoreText;
+        [SerializeField] private Text bombText;
+        [SerializeField] private GameObject resultPanel;
+        [SerializeField] private Text resultText;
+        [SerializeField] private Button nextRoundButton;
 
         private HealthComponent health;
         private WeaponController weapon;
+        private Bomb bomb;
+        private bool resultVisible;
 
         private void OnEnable()
         {
@@ -23,15 +32,7 @@ namespace ProjectStrike.UI
 
         private void Start()
         {
-            if (health == null || weapon == null)
-            {
-                Bind();
-            }
-            else
-            {
-                RefreshHealth();
-                RefreshWeapon();
-            }
+            Bind();
         }
 
         private void Bind()
@@ -47,6 +48,7 @@ namespace ProjectStrike.UI
             health = player.GetComponent<HealthComponent>();
             weapon = player.GetComponent<WeaponController>();
             ProjectStrike.Player.PlayerTeam playerTeam = player.GetComponent<ProjectStrike.Player.PlayerTeam>();
+            bomb = FindFirstObjectByType<Bomb>();
 
             if (health != null)
             {
@@ -63,6 +65,18 @@ namespace ProjectStrike.UI
                 teamText.text = playerTeam.Team.ToString().ToUpperInvariant();
             }
 
+            if (nextRoundButton != null)
+            {
+                nextRoundButton.onClick.RemoveListener(OnNextRoundClicked);
+                nextRoundButton.onClick.AddListener(OnNextRoundClicked);
+            }
+
+            if (resultPanel != null)
+            {
+                resultPanel.SetActive(false);
+            }
+
+            resultVisible = false;
             RefreshHealth();
             RefreshWeapon();
         }
@@ -83,6 +97,17 @@ namespace ProjectStrike.UI
             {
                 weapon.AmmoChanged -= OnWeaponChanged;
             }
+
+            if (nextRoundButton != null)
+            {
+                nextRoundButton.onClick.RemoveListener(OnNextRoundClicked);
+            }
+        }
+
+        private void Update()
+        {
+            RefreshRoundHud();
+            RefreshResultPanel();
         }
 
         private void OnHealthChanged(int current, int max)
@@ -93,6 +118,14 @@ namespace ProjectStrike.UI
         private void OnWeaponChanged()
         {
             RefreshWeapon();
+        }
+
+        private void OnNextRoundClicked()
+        {
+            if (RoundManager.Instance != null)
+            {
+                RoundManager.Instance.RestartNow();
+            }
         }
 
         private void RefreshHealth()
@@ -125,6 +158,94 @@ namespace ProjectStrike.UI
                 crosshairText.color = weapon.State == WeaponState.Empty
                     ? new Color(1f, 0.3f, 0.2f)
                     : Color.white;
+            }
+        }
+
+        private void RefreshRoundHud()
+        {
+            RoundManager roundManager = RoundManager.Instance;
+
+            if (roundText != null)
+            {
+                string text = string.Empty;
+
+                if (roundManager != null)
+                {
+                    switch (roundManager.State)
+                    {
+                        case RoundState.FreezeTime:
+                            text = $"FREEZE {Mathf.CeilToInt(roundManager.Remaining)}";
+                            break;
+                        case RoundState.Playing:
+                            text = $"ROUND {Mathf.CeilToInt(roundManager.Remaining)}";
+                            break;
+                        case RoundState.BombPlanted:
+                            text = bomb != null
+                                ? $"BOMB {Mathf.CeilToInt(bomb.Remaining)}"
+                                : "BOMB PLANTED";
+                            break;
+                        case RoundState.RoundOver:
+                            text = "ROUND OVER";
+                            break;
+                    }
+                }
+
+                roundText.text = text;
+            }
+
+            if (scoreText != null)
+            {
+                scoreText.text = $"ATTACKERS {MatchScore.AttackersWins}  :  {MatchScore.DefendersWins} DEFENDERS";
+            }
+
+            if (bombText != null)
+            {
+                string text = string.Empty;
+
+                if (bomb != null)
+                {
+                    switch (bomb.State)
+                    {
+                        case BombState.Carried:
+                            text = bomb.IsCarried ? "BOMB: CARRIED" : string.Empty;
+                            break;
+                        case BombState.Planted:
+                            text = $"BOMB: PLANTED {Mathf.CeilToInt(bomb.Remaining)}s";
+                            break;
+                        case BombState.Defused:
+                            text = "BOMB: DEFUSED";
+                            break;
+                        case BombState.Exploded:
+                            text = "BOMB: EXPLODED";
+                            break;
+                    }
+                }
+
+                bombText.text = text;
+            }
+        }
+
+        private void RefreshResultPanel()
+        {
+            if (resultPanel == null)
+            {
+                return;
+            }
+
+            bool shouldShow = RoundManager.Instance != null
+                && RoundManager.Instance.State == RoundState.RoundOver;
+
+            if (shouldShow == resultVisible)
+            {
+                return;
+            }
+
+            resultVisible = shouldShow;
+            resultPanel.SetActive(shouldShow);
+
+            if (shouldShow && resultText != null)
+            {
+                resultText.text = $"{RoundManager.Instance.Result}\n\nATTACKERS {MatchScore.AttackersWins}  :  {MatchScore.DefendersWins} DEFENDERS";
             }
         }
     }
