@@ -24,6 +24,8 @@ namespace ProjectStrike.GameMode
         private PlayerInputHandler playerInput;
         private HealthComponent playerHealth;
         private RoundManager roundManager;
+        private Team playerTeam = Team.None;
+        private Team planterTeam = Team.None;
         private Renderer[] renderers;
         private Collider[] colliders;
         private BombState state = BombState.Carried;
@@ -87,8 +89,18 @@ namespace ProjectStrike.GameMode
             carried = true;
             playerInput = player.GetComponentInParent<PlayerInputHandler>();
             playerHealth = player.GetComponentInParent<HealthComponent>();
+            PlayerTeam teamComponent = player.GetComponentInParent<PlayerTeam>();
+            playerTeam = teamComponent != null ? teamComponent.Team : Team.None;
+            planterTeam = playerTeam;
             SetVisible(false);
             Debug.Log("[Bomb] Picked up");
+        }
+
+        private bool CanPlayerDefuse()
+        {
+            return playerTeam != Team.None
+                && planterTeam != Team.None
+                && playerTeam != planterTeam;
         }
 
         private void Update()
@@ -102,7 +114,8 @@ namespace ProjectStrike.GameMode
                     && (playerHealth == null || playerHealth.IsAlive)
                     && site != null
                     && site.ContainsPlayer
-                    && playerInput.PlantHeld;
+                    && playerInput.PlantHeld
+                    && CanPlayerDefuse();
 
                 if (defusing)
                 {
@@ -137,7 +150,9 @@ namespace ProjectStrike.GameMode
             }
 
             bool inSite = site != null && site.ContainsPlayer;
-            if (inSite && playerInput.PlantHeld)
+            bool canPlant = playerHealth == null || playerHealth.IsAlive;
+
+            if (inSite && canPlant && playerInput.PlantHeld)
             {
                 plantProgress += Time.deltaTime;
                 if (plantProgress >= plantDuration)
